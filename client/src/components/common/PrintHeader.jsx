@@ -1,5 +1,6 @@
 import React from 'react';
 import { Phone, MapPin, Mail } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 export default function PrintHeader({ settings = {}, docLabel = '', docNumber = '', rightMeta = [] }) {
   return (
@@ -8,7 +9,7 @@ export default function PrintHeader({ settings = {}, docLabel = '', docNumber = 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           {settings.logo_url ? (
             <img
-              src={settings.logo_url}
+              src={resolveAssetUrl(settings.logo_url)}
               alt={settings.company_name || 'Logo'}
               style={{ width: '64px', height: '64px', objectFit: 'contain', borderRadius: '10px' }}
             />

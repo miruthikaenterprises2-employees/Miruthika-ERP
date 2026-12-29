@@ -28,6 +28,21 @@ async function parseResponse(response) {
   return data;
 }
 
+// Leave VITE_API_URL empty when frontend and backend are served on the same domain/port (default).
+// Set VITE_API_URL=https://your-backend.onrender.com when hosting the frontend on Vercel and backend separately.
+const API_BASE = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+
+function apiUrl(path) {
+  if (API_BASE && typeof path === 'string' && path.startsWith('/api/')) {
+    return `${API_BASE}${path}`;
+  }
+  return path;
+}
+
+export function resolveAssetUrl(url) {
+  return apiUrl(url);
+}
+
 async function request(path, { method = 'GET', body, formData } = {}) {
   const options = { method, headers: {} };
   if (formData) {
@@ -39,9 +54,13 @@ async function request(path, { method = 'GET', body, formData } = {}) {
 
   let response;
   try {
-    response = await fetch(path, options);
+    response = await fetch(apiUrl(path), options);
   } catch (err) {
-    throw new Error('Cannot connect to the local server. Please make sure the ERP server is running.');
+    throw new Error(
+      API_BASE
+        ? `Cannot connect to the API server at ${API_BASE}. Please make sure the backend is running.`
+        : 'Cannot connect to the ERP server. Please make sure the backend server is running.'
+    );
   }
   return parseResponse(response);
 }
@@ -49,9 +68,9 @@ async function request(path, { method = 'GET', body, formData } = {}) {
 export async function downloadFromApi(path, fallbackFilename = 'download') {
   let response;
   try {
-    response = await fetch(path);
+    response = await fetch(apiUrl(path));
   } catch (_) {
-    throw new Error('Cannot connect to the local server to download the file.');
+    throw new Error('Cannot connect to the server to download the file.');
   }
   if (!response.ok) {
     await parseResponse(response);

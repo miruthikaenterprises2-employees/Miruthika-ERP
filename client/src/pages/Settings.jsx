@@ -21,6 +21,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { Field, Input, Textarea, ErrorBanner } from '../components/ui/Form';
 import { LoadingState } from '../components/ui/Spinner';
 import { settingsApi, backupApi } from '../api/endpoints';
+import { resolveAssetUrl } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { useSettings } from '../context/SettingsContext';
 import { compressImageFile } from '../utils/imageCompress';
@@ -324,7 +325,7 @@ export default function Settings() {
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 h-44 flex items-center justify-center p-4">
               {settings.logo_url ? (
-                <img src={settings.logo_url} alt="Company Logo" className="max-h-full max-w-full object-contain" />
+                <img src={resolveAssetUrl(settings.logo_url)} alt="Company Logo" className="max-h-full max-w-full object-contain" />
               ) : (
                 <div className="text-center text-slate-400">
                   <FileImage className="h-10 w-10 mx-auto mb-2" />

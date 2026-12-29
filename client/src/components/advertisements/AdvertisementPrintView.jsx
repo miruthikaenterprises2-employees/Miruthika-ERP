@@ -1,6 +1,7 @@
 import React from 'react';
 import PrintHeader from '../common/PrintHeader';
 import { formatDate, formatPriceLabel, featureList, getAdValidityInfo } from '../../utils/format';
+import { resolveAssetUrl } from '../../api/client';
 
 export default function AdvertisementPrintView({ ad, settings = {} }) {
   if (!ad) return null;
@@ -78,7 +79,7 @@ export default function AdvertisementPrintView({ ad, settings = {} }) {
               <div style={{ display: 'flex', gap: '12px', padding: '12px', alignItems: 'center' }}>
                 {svc.image_url ? (
                   <img
-                    src={svc.image_url}
+                    src={resolveAssetUrl(svc.image_url)}
                     alt={svc.name}
                     style={{ width: '62px', height: '62px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }}
                   />

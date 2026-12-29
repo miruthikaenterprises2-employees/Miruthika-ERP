@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ImagePlus, Trash2, RefreshCw } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 export default function ImageUploader({ existingUrl, file, removed, onSelect, onRemove }) {
   const inputRef = useRef(null);
@@ -13,7 +14,7 @@ export default function ImageUploader({ existingUrl, file, removed, onSelect, on
     };
   }, [localUrl]);
 
-  const displaySrc = localUrl || (!removed ? existingUrl : null);
+  const displaySrc = localUrl || (!removed ? resolveAssetUrl(existingUrl) : null);
 
   const handleChange = (e) => {
     const selected = e.target.files?.[0];

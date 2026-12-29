@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ImageIcon } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client';
 
 export default function ServiceImage({ src, alt = '', className = 'h-16 w-16', rounded = 'rounded-lg' }) {
   const [failed, setFailed] = useState(false);
@@ -21,7 +22,7 @@ export default function ServiceImage({ src, alt = '', className = 'h-16 w-16', r
 
   return (
     <img
-      src={src}
+      src={resolveAssetUrl(src)}
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}

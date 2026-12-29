@@ -98,3 +98,28 @@ npm run test:api
 - Dev mode (`npm run dev`): frontend on `http://localhost:5173` (proxies `/api` to `127.0.0.1:5000`), backend on `http://localhost:5000`.
 
 # Miruthika-ERP
+
+## Deploying to the Internet (Render + optional Vercel)
+
+**Why Vercel alone shows an empty app:** this project has two parts — the React frontend (`client/`) and a Node/Express API server (`server/`) that connects to Supabase PostgreSQL. Vercel's static hosting only serves the frontend screens; it does not run `server/src/index.js`, so `/api/...` requests fail unless a backend server is running somewhere else.
+
+### Option A — Full app on Render (recommended, one URL, no Vercel needed)
+1. Push this repository to GitHub, then go to <https://render.com> → **New → Web Service** → connect `miruthikaenterprises2-employees/Miruthika-ERP`.
+2. Render reads `render.yaml` (or set manually):
+   - **Build Command:** `npm run build` (installs server + client dependencies and builds `client/dist`)
+   - **Start Command:** `npm start` (runs `node server/src/index.js`, which serves both `/api` and the built frontend on Render's `PORT`)
+   - **Health Check Path:** `/api/health`
+3. Add **Environment Variables** from your local `server/.env` (never commit `.env`):
+   - `PGHOST` (e.g. `aws-1-eu-west-1.pooler.supabase.com`), `PGPORT` = `5432`, `PGDATABASE` = `postgres`
+   - `PGUSER` (e.g. `postgres.vwxywzjmnqkojyatuxbr`), `PGPASSWORD` (your Supabase database password)
+   - `PGSCHEMA` = `public`, `PGPOOL_MAX` = `4` (stays well under Supabase's 15 session pooler limit even alongside your local PC)
+4. Open your `https://miruthika-erp.onrender.com` URL — data, images, logo and exports all work together. Both your local PC and the Render URL read/write the **same Supabase database**.
+   - Note: Render's free plan sleeps after 15 minutes without visits; the first visit after sleeping takes ~30–50 seconds to wake up. Always use **Settings → Export / Download Data** to save permanent `.json` exports to your own computer (server disk is temporary).
+
+### Option B — Frontend on Vercel + Backend on Render
+1. Deploy the backend on Render first (Option A steps 1–3). Confirm `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok",...}` in your browser.
+2. In Vercel → **Project Settings → General**, set **Root Directory** to `client` (or leave repo root — both include `vercel.json` with SPA rewrites so refreshing `/customers` etc. works).
+3. In Vercel → **Settings → Environment Variables**, add:
+   - Name: `VITE_API_URL`
+   - Value: `https://<your-render-service>.onrender.com` (no trailing slash)
+4. **Redeploy** on Vercel (important: Vite embeds `VITE_API_URL` at build time, so changing env vars requires a redeploy). Service images and company logo URLs automatically use `VITE_API_URL` too.
