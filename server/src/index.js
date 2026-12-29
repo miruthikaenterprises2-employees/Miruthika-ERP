@@ -138,8 +138,18 @@ process.on('SIGTERM', shutdown);
 
 bootstrap().catch((err) => {
   console.error('\n[STARTUP ERROR] Could not initialize Supabase database:');
-  console.error(' ', err.message);
-  console.error('  Please check your internet connection and the Supabase credentials in server/.env\n');
+  console.error(' ', err.code ? `${err.code}: ${err.message}` : err.message);
+  try {
+    const { getPgConfig } = require('./config');
+    const cfg = getPgConfig();
+    const pwdLen = cfg.password ? cfg.password.length : (cfg.connectionString ? -1 : 0);
+    console.error(
+      `  [DEBUG NON-SECRET] host=${cfg.host || '(connectionString)'} port=${cfg.port || 'n/a'} user=${cfg.user || '(from url)'} database=${cfg.database || '(from url)'} passwordLength=${pwdLen} schema=${cfg.schema}`
+    );
+  } catch (e) {
+    console.error('  [DEBUG] Config error:', e.message);
+  }
+  console.error('  Please check your Supabase Environment Variables (PGHOST, PGPASSWORD, etc.).\n');
   process.exit(1);
 });
 
