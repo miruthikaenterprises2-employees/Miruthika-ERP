@@ -35,6 +35,12 @@ function getPgConfig() {
     application_name: 'miruthika-erp',
   };
 
+  const url = (process.env.DATABASE_URL || '').trim();
+  const isPlaceholderUrl = url && (url.includes('YOUR_PROJECT_REF') || url.includes('YOUR-PASSWORD') || url.includes('['));
+  if (url && !isPlaceholderUrl) {
+    return { ...common, connectionString: url, schema };
+  }
+
   const pgHost = (process.env.PGHOST || '').trim();
   const pgPassword = process.env.PGPASSWORD || '';
   if (pgHost && pgPassword) {
@@ -51,11 +57,6 @@ function getPgConfig() {
       password: pgPassword,
       schema,
     };
-  }
-
-  const url = (process.env.DATABASE_URL || '').trim();
-  if (url) {
-    return { ...common, connectionString: url, schema };
   }
 
   return { schema };
