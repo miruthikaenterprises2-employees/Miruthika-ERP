@@ -38,12 +38,16 @@ function getPgConfig() {
   const pgHost = (process.env.PGHOST || '').trim();
   const pgPassword = process.env.PGPASSWORD || '';
   if (pgHost && pgPassword) {
+    // Supabase Session Pooler requires username as postgres.<project-ref>; auto-fill when only 'postgres' or empty is given
+    const projectRef = (process.env.PGPROJECT_REF || 'vwxywzjmnqkojyatuxbr').trim();
+    const rawUser = (process.env.PGUSER || '').trim();
+    const user = rawUser && rawUser !== 'postgres' ? rawUser : `postgres.${projectRef}`;
     return {
       ...common,
       host: pgHost,
       port: Number(process.env.PGPORT) || 5432,
       database: (process.env.PGDATABASE || 'postgres').trim(),
-      user: (process.env.PGUSER || 'postgres').trim(),
+      user,
       password: pgPassword,
       schema,
     };
